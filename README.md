@@ -1,166 +1,155 @@
---========================================
--- NOVA HUB | DARK BLUE GAMING
--- Roblox Studio | LocalScript
---========================================
+
+-- NOVA HUB | Project Remastered
+-- Mobile UI Utility
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "NOVA_HUB"
 gui.ResetOnSpawn = false
-gui.Parent = playerGui
+gui.Parent = player:WaitForChild("PlayerGui")
 
 local main = Instance.new("Frame")
-main.Name = "Main"
-main.Size = UDim2.fromOffset(330, 410)
-main.Position = UDim2.new(0.5, -165, 0.5, -205)
-main.BackgroundColor3 = Color3.fromRGB(7, 16, 32)
-main.BorderSizePixel = 0
+main.Size = UDim2.fromOffset(300, 340)
+main.Position = UDim2.new(0.5, -150, 0.5, -170)
+main.BackgroundColor3 = Color3.fromRGB(8, 18, 38)
 main.Active = true
 main.Draggable = true
 main.Parent = gui
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = main
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(30, 130, 255)
-stroke.Thickness = 1.5
-stroke.Parent = main
-
--- HEADER
-local header = Instance.new("Frame")
-header.Size = UDim2.new(1, 0, 0, 55)
-header.BackgroundColor3 = Color3.fromRGB(12, 35, 65)
-header.BorderSizePixel = 0
-header.Parent = main
-
-local headerCorner = Instance.new("UICorner")
-headerCorner.CornerRadius = UDim.new(0, 12)
-headerCorner.Parent = header
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(25,130,255)
+stroke.Thickness = 2
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -100, 1, 0)
-title.Position = UDim2.fromOffset(15, 0)
+title.Size = UDim2.new(1,-90,0,45)
+title.Position = UDim2.fromOffset(12,0)
 title.BackgroundTransparency = 1
 title.Text = "NOVA HUB"
-title.TextColor3 = Color3.fromRGB(75, 170, 255)
-title.TextSize = 23
+title.TextColor3 = Color3.fromRGB(70,165,255)
 title.Font = Enum.Font.GothamBold
+title.TextSize = 22
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = header
+title.Parent = main
 
--- MINIMIZE
+local function makeButton(name,y)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-24,0,42)
+    b.Position = UDim2.fromOffset(12,y)
+    b.BackgroundColor3 = Color3.fromRGB(16,42,75)
+    b.TextColor3 = Color3.fromRGB(220,235,255)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 13
+    b.Text = name
+    b.Parent = main
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
 local minimize = Instance.new("TextButton")
-minimize.Size = UDim2.fromOffset(35, 35)
-minimize.Position = UDim2.new(1, -45, 0, 10)
-minimize.BackgroundColor3 = Color3.fromRGB(25, 80, 140)
+minimize.Size = UDim2.fromOffset(32,32)
+minimize.Position = UDim2.new(1,-78,0,7)
 minimize.Text = "—"
-minimize.TextColor3 = Color3.new(1,1,1)
-minimize.TextSize = 22
-minimize.Font = Enum.Font.GothamBold
-minimize.Parent = header
+minimize.Parent = main
 
-Instance.new("UICorner", minimize).CornerRadius = UDim.new(0, 8)
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(32,32)
+close.Position = UDim2.new(1,-40,0,7)
+close.Text = "X"
+close.Parent = main
 
--- CONTENT
-local content = Instance.new("Frame")
-content.Size = UDim2.new(1, -24, 1, -120)
-content.Position = UDim2.fromOffset(12, 65)
-content.BackgroundTransparency = 1
-content.Parent = main
-
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 8)
-layout.Parent = content
-
--- STATUS
 local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, -24, 0, 30)
-status.Position = UDim2.new(0, 12, 1, -42)
-status.BackgroundColor3 = Color3.fromRGB(12, 35, 65)
+status.Size = UDim2.new(1,-24,0,25)
+status.Position = UDim2.fromOffset(12,50)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.fromRGB(70,220,160)
 status.Text = "STATUS: READY"
-status.TextColor3 = Color3.fromRGB(70, 220, 160)
 status.Font = Enum.Font.GothamBold
 status.TextSize = 12
 status.Parent = main
 
-Instance.new("UICorner", status).CornerRadius = UDim.new(0, 7)
+local timerButton = makeButton("START TIMER",85)
+local speedButton = makeButton("WALK SPEED: DEFAULT",135)
+local positionButton = makeButton("SHOW POSITION",185)
+local resetButton = makeButton("RESET CHARACTER",235)
 
--- SYSTEMS
-local systems = {
-    "AUTO FARM",
-    "AUTO BOSS",
-    "AUTO FRUIT",
-    "AUTO CHEST",
-    "AUTO PVP"
-}
-
-local enabled = {}
-
-local function createButton(name)
-    enabled[name] = false
-
-    local button = Instance.new("TextButton")
-    button.Name = name
-    button.Size = UDim2.new(1, 0, 0, 48)
-    button.BackgroundColor3 = Color3.fromRGB(15, 35, 60)
-    button.Text = name .. "     [ OFF ]"
-    button.TextColor3 = Color3.fromRGB(180, 205, 230)
-    button.TextSize = 14
-    button.Font = Enum.Font.GothamBold
-    button.Parent = content
-
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
-
-    local outline = Instance.new("UIStroke")
-    outline.Color = Color3.fromRGB(30, 90, 150)
-    outline.Parent = button
-
-    button.MouseButton1Click:Connect(function()
-        enabled[name] = not enabled[name]
-
-        if enabled[name] then
-            button.Text = name .. "     [ ON ]"
-            button.BackgroundColor3 = Color3.fromRGB(15, 75, 125)
-            button.TextColor3 = Color3.new(1,1,1)
-        else
-            button.Text = name .. "     [ OFF ]"
-            button.BackgroundColor3 = Color3.fromRGB(15, 35, 60)
-            button.TextColor3 = Color3.fromRGB(180, 205, 230)
-        end
-
-        status.Text = "STATUS: " .. name ..
-            (enabled[name] and " ENABLED" or " DISABLED")
-    end)
-end
-
-for _, name in ipairs(systems) do
-    createButton(name)
-end
-
--- MINIMIZE / RESTORE
+local running = false
+local seconds = 0
+local speedOn = false
+local positionOn = false
 local minimized = false
+
+timerButton.MouseButton1Click:Connect(function()
+    running = not running
+    timerButton.Text = running and "STOP TIMER" or "START TIMER"
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        task.wait(1)
+        if running then
+            seconds += 1
+            status.Text = string.format(
+                "PLAY TIME: %02d:%02d",
+                math.floor(seconds/60),
+                seconds%60
+            )
+        end
+    end
+end)
+
+speedButton.MouseButton1Click:Connect(function()
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+
+    speedOn = not speedOn
+    humanoid.WalkSpeed = speedOn and 20 or 16
+    speedButton.Text = speedOn and "WALK SPEED: 20" or "WALK SPEED: DEFAULT"
+end)
+
+positionButton.MouseButton1Click:Connect(function()
+    positionOn = not positionOn
+
+    if positionOn then
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local p = root.Position
+            positionButton.Text = string.format(
+                "X %.0f Y %.0f Z %.0f",p.X,p.Y,p.Z
+            )
+        end
+    else
+        positionButton.Text = "SHOW POSITION"
+    end
+end)
+
+resetButton.MouseButton1Click:Connect(function()
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.Health = 0
+    end
+end)
 
 minimize.MouseButton1Click:Connect(function()
     minimized = not minimized
-
-    content.Visible = not minimized
+    for _,v in ipairs(main:GetChildren()) do
+        if v:IsA("TextButton") and v ~= minimize and v ~= close then
+            v.Visible = not minimized
+        end
+    end
     status.Visible = not minimized
+    main.Size = minimized and UDim2.fromOffset(300,45)
+        or UDim2.fromOffset(300,340)
+end)
 
-    main:TweenSize(
-        minimized and UDim2.fromOffset(330, 55)
-        or UDim2.fromOffset(330, 410),
-        Enum.EasingDirection.Out,
-        Enum.EasingStyle.Quad,
-        0.2,
-        true
-    )
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
 end)
 
 print("NOVA HUB Loaded!")
